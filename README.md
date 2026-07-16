@@ -27,16 +27,35 @@ own.
 
 ## Installing
 
-Skills are discovered from a few locations Claude Code scans:
-
-- **Personal** — copy or symlink a skill directory into `~/.claude/skills/`.
-- **Project** — place it under `.claude/skills/` in a repo to share it with collaborators.
-
-For example, to install a skill personally:
+Run `install.sh` — it symlinks every skill in this repo into the skill directories
+that [Claude Code](https://docs.claude.com/en/docs/claude-code), Codex, and
+[opencode](https://opencode.ai) read from, and prompts for scope and which tools:
 
 ```bash
 git clone https://github.com/<your-username>/skills.git
-ln -s "$PWD/skills/merge-branch-back" ~/.claude/skills/merge-branch-back
+cd skills
+./install.sh
+```
+
+It asks:
+
+- **Scope** — **user** (all your projects) or **project** (one repo's `.claude/` etc.).
+- **Tools** — any of `claude`, `codex`, `opencode` (default: all).
+
+Because installs are symlinks back to this repo, `git pull` here updates every
+installed copy at once. Re-running is safe — existing symlinks are refreshed and real
+directories are left untouched.
+
+| Tool | User-level | Project-level |
+|------|-----------|---------------|
+| Claude Code | `~/.claude/skills/` | `<project>/.claude/skills/` |
+| Codex | `~/.codex/skills/` | `<project>/.codex/skills/` |
+| opencode | `~/.config/opencode/skills/` | `<project>/.opencode/skills/` |
+
+Or link a single skill by hand:
+
+```bash
+ln -s "$PWD/merge-branch-back" ~/.claude/skills/merge-branch-back
 ```
 
 ## Layout
@@ -44,6 +63,7 @@ ln -s "$PWD/skills/merge-branch-back" ~/.claude/skills/merge-branch-back
 ```
 .
 ├── README.md
+├── install.sh        # symlinks skills into claude / codex / opencode
 └── <skill-name>/
     └── SKILL.md      # frontmatter (name, description, …) + instructions
 ```
